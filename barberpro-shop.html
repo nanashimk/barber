@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BarberPro Shop — Packs Coiffure Professionnels</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300..700&display=swap" rel="stylesheet">
+<style>
+/* ===== DESIGN TOKENS ===== */
+:root, [data-theme="light"] {
+  --color-bg: #f7f6f2;
+  --color-surface: #f9f8f5;
+  --color-surface-2: #fbfbf9;
+  --color-surface-offset: #f0ede8;
+  --color-surface-dynamic: #e6e4df;
+  --color-divider: #dcd9d5;
+  --color-border: #d4d1ca;
+  --color-text: #1a1810;
+  --color-text-muted: #6b6a65;
+  --color-text-faint: #b0afa9;
+  --color-text-inverse: #f9f8f4;
+  --color-primary: #c8960a;
+  --color-primary-hover: #a87a00;
+  --color-primary-active: #7a5800;
+  --color-primary-highlight: #f2e8cc;
+  --color-accent: #1a1810;
+  --color-gold-light: #f5e6b8;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
+  --radius-full: 9999px;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
+  --shadow-lg: 0 12px 40px rgba(0,0,0,0.12);
+  --transition: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  --content-default: 1100px;
+  --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem;
+  --space-4: 1rem; --space-5: 1.25rem; --space-6: 1.5rem;
+  --space-8: 2rem; --space-10: 2.5rem; --space-12: 3rem;
+  --space-16: 4rem; --space-20: 5rem; --space-24: 6rem;
+  --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+  --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+  --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+  --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+  --text-2xl: clamp(2rem, 1.2rem + 2.5vw, 3.5rem);
+  --text-3xl: clamp(2.5rem, 1rem + 4vw, 5rem);
+  --font-display: 'Instrument Serif', Georgia, serif;
+  --font-body: 'DM Sans', 'Helvetica Neue', sans-serif;
+}
+[data-theme="dark"] {
+  --color-bg: #0f0e0c;
+  --color-surface: #161512;
+  --color-surface-2: #1c1b18;
+  --color-surface-offset: #211f1b;
+  --color-surface-dynamic: #2a2824;
+  --color-divider: #2e2c28;
+  --color-border: #383632;
+  --color-text: #e8e6e0;
+  --color-text-muted: #8a8880;
+  --color-text-faint: #5a5855;
+  --color-text-inverse: #1a1810;
+  --color-primary: #e8b020;
+  --color-primary-hover: #f5c535;
+  --color-primary-active: #ffd34a;
+  --color-primary-highlight: #3a2e0a;
+  --color-gold-light: #3a2e0a;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.4);
+  --shadow-lg: 0 12px 40px rgba(0,0,0,0.5);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-font-smoothing: antialiased; scroll-behavior: smooth; scroll-padding-top: 80px; }
+body { min-height: 100dvh; font-family: var(--font-body); font-size: var(--text-base); color: var(--color-text); background: var(--color-bg); line-height: 1.6; }
+img { display: block; max-width: 100%; height: auto; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: inherit; text-decoration: none; }
+ul { list-style: none; }
+h1,h2,h3,h4,h5 { text-wrap: balance; line-height: 1.15; font-family: var(--font-display); }
+p, li { text-wrap: pretty; }
+button { cursor: pointer; background: none; border: none; }
+
+/* ===== LAYOUT ===== */
+.container { max-width: var(--content-default); margin-inline: auto; padding-inline: var(--space-6); }
+.section { padding-block: clamp(var(--space-12), 6vw, var(--space-24)); }
+
+/* ===== NAVBAR ===== */
+.navbar {
+  position: sticky; top: 0; z-index: 100;
+  background: color-mix(in oklab, var(--color-bg) 85%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--color-border);
+  padding: var(--space-4) 0;
+  transition: background var(--transition);
+}
+.navbar-inner { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.navbar-logo { display: flex; align-items: center; gap: var(--space-3); font-family: var(--font-display); font-size: var(--text-lg); letter-spacing: -0.01em; }
+.navbar-logo svg { color: var(--color-primary); }
+.navbar-nav { display: flex; align-items: center; gap: var(--space-6); }
+.navbar-nav a { font-size: var(--text-sm); color: var(--color-text-muted); transition: color var(--transition); }
+.navbar-nav a:hover { color: var(--color-text); }
+.navbar-actions { display: flex; align-items: center; gap: var(--space-3); }
+.btn-theme { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; color: var(--color-text-muted); border-radius: var(--radius-md); transition: color var(--transition), background var(--transition); }
+.btn-theme:hover { color: var(--color-text); background: var(--color-surface-dynamic); }
+.btn-cta-nav { background: var(--color-primary); color: var(--color-text-inverse); padding: var(--space-2) var(--space-5); border-radius: var(--radius-full); font-size: var(--text-sm); font-weight: 600; transition: background var(--transition), transform var(--transition); }
+.btn-cta-nav:hover { background: var(--color-primary-hover); transform: translateY(-1px); }
+.btn-cta-nav:active { transform: translateY(0); }
+
+/* ===== HERO ===== */
+.hero {
+  min-height: 90vh; display: flex; flex-direction: column; justify-content: center;
+  padding-block: var(--space-20) var(--space-16);
+  position: relative; overflow: hidden;
+}
+.hero-bg {
+  position: absolute; inset: 0; z-index: 0;
+  background: radial-gradient(ellipse 80% 60% at 60% 40%, color-mix(in oklab, var(--color-primary) 10%, transparent) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-content { position: relative; z-index: 1; max-width: 700px; }
+.hero-badge {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  background: var(--color-primary-highlight); color: var(--color-primary);
+  padding: var(--space-1) var(--space-4); border-radius: var(--radius-full);
+  font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+  margin-bottom: var(--space-6);
+}
+.hero h1 { font-size: var(--text-3xl); color: var(--color-text); margin-bottom: var(--space-6); letter-spacing: -0.02em; }
+.hero h1 em { font-style: italic; color: var(--color-primary); }
+.hero p { font-size: var(--text-lg); color: var(--color-text-muted); max-width: 55ch; margin-bottom: var(--space-8); }
+.hero-actions { display: flex; gap: var(--space-4); flex-wrap: wrap; align-items: center; }
+.btn-primary { background: var(--color-primary); color: var(--color-text-inverse); padding: var(--space-4) var(--space-8); border-radius: var(--radius-full); font-size: var(--text-base); font-weight: 700; transition: background var(--transition), transform var(--transition), box-shadow var(--transition); box-shadow: 0 4px 20px color-mix(in oklab, var(--color-primary) 40%, transparent); }
+.btn-primary:hover { background: var(--color-primary-hover); transform: translateY(-2px); box-shadow: 0 8px 30px color-mix(in oklab, var(--color-primary) 40%, transparent); }
+.btn-secondary { padding: var(--space-4) var(--space-8); border-radius: var(--radius-full); font-size: var(--text-base); font-weight: 600; border: 1.5px solid var(--color-border); color: var(--color-text); transition: border-color var(--transition), background var(--transition); }
+.btn-secondary:hover { border-color: var(--color-primary); background: var(--color-primary-highlight); color: var(--color-primary); }
+.hero-stats { display: flex; gap: var(--space-10); margin-top: var(--space-16); }
+.stat { display: flex; flex-direction: column; gap: var(--space-1); }
+.stat-num { font-family: var(--font-display); font-size: var(--text-xl); color: var(--color-text); }
+.stat-label { font-size: var(--text-xs); color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+
+/* ===== PACKS SECTION ===== */
+.packs-header { text-align: center; margin-bottom: var(--space-16); }
+.section-label { display: inline-block; font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-primary); margin-bottom: var(--space-4); }
+.packs-header h2 { font-size: var(--text-2xl); margin-bottom: var(--space-4); letter-spacing: -0.02em; }
+.packs-header p { font-size: var(--text-base); color: var(--color-text-muted); max-width: 55ch; margin-inline: auto; }
+
+/* PACK TABS */
+.pack-tabs { display: flex; justify-content: center; gap: var(--space-2); margin-bottom: var(--space-12); background: var(--color-surface); padding: var(--space-2); border-radius: var(--radius-full); width: fit-content; margin-inline: auto; border: 1px solid var(--color-border); }
+.pack-tab { padding: var(--space-3) var(--space-6); border-radius: var(--radius-full); font-size: var(--text-sm); font-weight: 600; color: var(--color-text-muted); transition: background var(--transition), color var(--transition); cursor: pointer; }
+.pack-tab.active { background: var(--color-primary); color: var(--color-text-inverse); }
+.pack-tab:hover:not(.active) { color: var(--color-text); background: var(--color-surface-dynamic); }
+
+/* PACK CARDS */
+.packs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-6); }
+.pack-card {
+  background: var(--color-surface); border-radius: var(--radius-2xl);
+  border: 1.5px solid var(--color-border);
+  overflow: hidden; transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+  display: flex; flex-direction: column;
+}
+.pack-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.pack-card.featured { border-color: var(--color-primary); position: relative; }
+.pack-badge-featured {
+  position: absolute; top: var(--space-4); right: var(--space-4);
+  background: var(--color-primary); color: var(--color-text-inverse);
+  font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.06em;
+  padding: var(--space-1) var(--space-3); border-radius: var(--radius-full); text-transform: uppercase;
+}
+.pack-card-top {
+  padding: var(--space-8) var(--space-8) var(--space-6);
+  background: var(--color-surface-2);
+  border-bottom: 1px solid var(--color-divider);
+}
+.pack-emoji { font-size: 2.5rem; margin-bottom: var(--space-4); }
+.pack-name { font-size: var(--text-lg); font-weight: 700; font-family: var(--font-display); margin-bottom: var(--space-2); }
+.pack-tagline { font-size: var(--text-sm); color: var(--color-text-muted); }
+.pack-pricing { padding: var(--space-6) var(--space-8); border-bottom: 1px solid var(--color-divider); display: flex; align-items: baseline; gap: var(--space-3); flex-wrap: wrap; }
+.price-sell { font-size: var(--text-xl); font-family: var(--font-display); font-weight: 700; color: var(--color-text); }
+.price-cost { font-size: var(--text-sm); color: var(--color-text-muted); }
+.price-margin { font-size: var(--text-xs); font-weight: 700; background: #22c55e20; color: #4ade80; padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); }
+[data-theme="light"] .price-margin { background: #16a34a20; color: #15803d; }
+.pack-items { padding: var(--space-6) var(--space-8); flex: 1; }
+.pack-items-title { font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-muted); margin-bottom: var(--space-4); }
+.pack-item { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) 0; border-bottom: 1px solid var(--color-divider); }
+.pack-item:last-child { border-bottom: none; }
+.item-name { font-size: var(--text-sm); color: var(--color-text); flex: 1; }
+.item-price { font-size: var(--text-sm); color: var(--color-text-muted); white-space: nowrap; }
+.item-link { display: inline-flex; align-items: center; color: var(--color-primary); opacity: 0.7; transition: opacity var(--transition); }
+.item-link:hover { opacity: 1; }
+.pack-total { margin: var(--space-4) 0 0; padding: var(--space-3) var(--space-4); background: var(--color-primary-highlight); border-radius: var(--radius-md); display: flex; justify-content: space-between; align-items: center; }
+.pack-total-label { font-size: var(--text-xs); font-weight: 700; color: var(--color-primary); text-transform: uppercase; letter-spacing: 0.06em; }
+.pack-total-price { font-size: var(--text-base); font-weight: 700; color: var(--color-primary); }
+.pack-footer { padding: var(--space-6) var(--space-8) var(--space-8); }
+.btn-pack { width: 100%; padding: var(--space-4); border-radius: var(--radius-full); font-size: var(--text-sm); font-weight: 700; text-align: center; transition: background var(--transition), transform var(--transition), box-shadow var(--transition); display: block; }
+.btn-pack-primary { background: var(--color-primary); color: var(--color-text-inverse); box-shadow: 0 4px 16px color-mix(in oklab, var(--color-primary) 30%, transparent); }
+.btn-pack-primary:hover { background: var(--color-primary-hover); transform: translateY(-1px); }
+.btn-pack-outline { border: 1.5px solid var(--color-border); color: var(--color-text); }
+.btn-pack-outline:hover { border-color: var(--color-primary); color: var(--color-primary); background: var(--color-primary-highlight); }
+
+/* ===== FORMATION SECTION ===== */
+.formation-section { background: var(--color-surface); border-top: 1px solid var(--color-divider); border-bottom: 1px solid var(--color-divider); }
+.formation-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-16); align-items: center; }
+.formation-label { display: inline-block; font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-primary); margin-bottom: var(--space-4); }
+.formation-title { font-size: var(--text-2xl); margin-bottom: var(--space-6); letter-spacing: -0.02em; line-height: 1.1; }
+.formation-desc { color: var(--color-text-muted); margin-bottom: var(--space-8); font-size: var(--text-base); max-width: 50ch; }
+.formation-modules { display: flex; flex-direction: column; gap: var(--space-4); }
+.formation-module { display: flex; align-items: flex-start; gap: var(--space-4); padding: var(--space-4) var(--space-5); background: var(--color-bg); border-radius: var(--radius-xl); border: 1px solid var(--color-border); transition: border-color var(--transition), transform var(--transition); }
+.formation-module:hover { border-color: var(--color-primary); transform: translateX(4px); }
+.module-num { width: 32px; height: 32px; background: var(--color-primary-highlight); color: var(--color-primary); font-size: var(--text-xs); font-weight: 700; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-md); flex-shrink: 0; }
+.module-info h4 { font-size: var(--text-base); font-weight: 700; font-family: var(--font-body); margin-bottom: var(--space-1); }
+.module-info p { font-size: var(--text-sm); color: var(--color-text-muted); }
+.formation-visual { background: var(--color-surface-2); border-radius: var(--radius-2xl); padding: var(--space-10); border: 1px solid var(--color-border); display: flex; flex-direction: column; gap: var(--space-6); }
+.visual-header { display: flex; align-items: center; gap: var(--space-3); }
+.visual-avatar { width: 56px; height: 56px; border-radius: var(--radius-full); background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover)); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
+.visual-info h3 { font-size: var(--text-base); font-weight: 700; font-family: var(--font-body); }
+.visual-info p { font-size: var(--text-sm); color: var(--color-text-muted); }
+.visual-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--space-3); }
+.visual-stat { background: var(--color-surface-offset); border-radius: var(--radius-lg); padding: var(--space-4); text-align: center; }
+.visual-stat-num { font-family: var(--font-display); font-size: var(--text-xl); color: var(--color-primary); display: block; }
+.visual-stat-label { font-size: var(--text-xs); color: var(--color-text-muted); }
+.visual-cert { background: var(--color-primary-highlight); border-radius: var(--radius-lg); padding: var(--space-4) var(--space-5); display: flex; align-items: center; gap: var(--space-3); }
+.visual-cert-icon { font-size: 1.5rem; }
+.visual-cert-text h4 { font-size: var(--text-sm); font-weight: 700; color: var(--color-primary); font-family: var(--font-body); }
+.visual-cert-text p { font-size: var(--text-xs); color: var(--color-text-muted); }
+
+/* ===== TESTIMONIALS ===== */
+.testimonials-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-6); }
+.testimonial-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-xl); padding: var(--space-6); }
+.testimonial-stars { display: flex; gap: 2px; margin-bottom: var(--space-4); }
+.testimonial-stars span { color: var(--color-primary); font-size: 1.1rem; }
+.testimonial-text { font-size: var(--text-sm); color: var(--color-text-muted); margin-bottom: var(--space-6); line-height: 1.7; }
+.testimonial-author { display: flex; align-items: center; gap: var(--space-3); }
+.testimonial-avatar { width: 40px; height: 40px; border-radius: var(--radius-full); background: var(--color-surface-dynamic); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+.testimonial-name { font-size: var(--text-sm); font-weight: 700; }
+.testimonial-role { font-size: var(--text-xs); color: var(--color-text-muted); }
+
+/* ===== FAQ ===== */
+.faq-list { max-width: 700px; margin-inline: auto; display: flex; flex-direction: column; gap: var(--space-3); }
+.faq-item { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-xl); overflow: hidden; transition: border-color var(--transition); }
+.faq-item:hover { border-color: var(--color-primary); }
+.faq-question { width: 100%; text-align: left; padding: var(--space-5) var(--space-6); font-size: var(--text-base); font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); cursor: pointer; }
+.faq-icon { font-size: 1.2rem; color: var(--color-primary); transition: transform var(--transition); flex-shrink: 0; }
+.faq-answer { max-height: 0; overflow: hidden; transition: max-height 0.35s cubic-bezier(0.16, 1, 0.3, 1), padding 0.35s; padding: 0 var(--space-6); font-size: var(--text-sm); color: var(--color-text-muted); line-height: 1.7; }
+.faq-item.open .faq-answer { max-height: 200px; padding: 0 var(--space-6) var(--space-5); }
+.faq-item.open .faq-icon { transform: rotate(45deg); }
+
+/* ===== CTA SECTION ===== */
+.cta-section { background: linear-gradient(135deg, color-mix(in oklab, var(--color-primary) 15%, var(--color-bg)), var(--color-bg)); border-top: 1px solid var(--color-divider); text-align: center; }
+.cta-section h2 { font-size: var(--text-2xl); margin-bottom: var(--space-4); letter-spacing: -0.02em; }
+.cta-section p { font-size: var(--text-lg); color: var(--color-text-muted); margin-bottom: var(--space-8); max-width: 50ch; margin-inline: auto; }
+.cta-actions { display: flex; gap: var(--space-4); justify-content: center; flex-wrap: wrap; }
+
+/* ===== FOOTER ===== */
+footer { border-top: 1px solid var(--color-divider); padding: var(--space-10) 0; }
+.footer-inner { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); }
+.footer-logo { font-family: var(--font-display); font-size: var(--text-lg); }
+.footer-links { display: flex; gap: var(--space-6); }
+.footer-links a { font-size: var(--text-sm); color: var(--color-text-muted); transition: color var(--transition); }
+.footer-links a:hover { color: var(--color-text); }
+.footer-copy { font-size: var(--text-xs); color: var(--color-text-faint); }
+
+/* ===== MODAL ===== */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); z-index: 1000; display: none; align-items: center; justify-content: center; padding: var(--space-4); }
+.modal-overlay.open { display: flex; }
+.modal { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-2xl); padding: var(--space-8); max-width: 480px; width: 100%; max-height: 85vh; overflow-y: auto; }
+.modal h3 { font-size: var(--text-xl); margin-bottom: var(--space-6); }
+.modal-form { display: flex; flex-direction: column; gap: var(--space-4); }
+.form-group { display: flex; flex-direction: column; gap: var(--space-2); }
+.form-group label { font-size: var(--text-sm); font-weight: 600; }
+.form-group input, .form-group select { padding: var(--space-3) var(--space-4); background: var(--color-bg); border: 1.5px solid var(--color-border); border-radius: var(--radius-md); font-size: var(--text-sm); color: var(--color-text); transition: border-color var(--transition); }
+.form-group input:focus, .form-group select:focus { outline: none; border-color: var(--color-primary); }
+.modal-close { float: right; background: var(--color-surface-dynamic); border-radius: var(--radius-md); padding: var(--space-1) var(--space-3); font-size: var(--text-sm); color: var(--color-text-muted); cursor: pointer; transition: background var(--transition); margin-top: -var(--space-2); }
+.modal-close:hover { background: var(--color-border); }
+.modal-actions { display: flex; gap: var(--space-3); margin-top: var(--space-4); }
+.modal-actions button { flex: 1; }
+.modal-success { display: none; text-align: center; padding: var(--space-8); }
+.modal-success-icon { font-size: 3rem; margin-bottom: var(--space-4); }
+.modal-success h4 { font-size: var(--text-lg); margin-bottom: var(--space-2); font-family: var(--font-display); }
+.modal-success p { font-size: var(--text-sm); color: var(--color-text-muted); }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 900px) {
+  .packs-grid { grid-template-columns: 1fr; max-width: 480px; margin-inline: auto; }
+  .formation-grid { grid-template-columns: 1fr; }
+  .testimonials-grid { grid-template-columns: 1fr; }
+  .navbar-nav { display: none; }
+  .hero-stats { gap: var(--space-8); }
+  .footer-inner { flex-direction: column; text-align: center; }
+  .footer-links { flex-wrap: wrap; justify-content: center; }
+}
+@media (max-width: 560px) {
+  .pack-tabs { flex-wrap: wrap; width: 100%; border-radius: var(--radius-xl); }
+  .hero-stats { flex-direction: column; gap: var(--space-6); }
+  .hero-actions { flex-direction: column; }
+  .btn-primary, .btn-secondary { text-align: center; }
+  .cta-actions { flex-direction: column; align-items: center; }
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+.fade-up { animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.fade-up-delay-1 { animation-delay: 0.1s; }
+.fade-up-delay-2 { animation-delay: 0.2s; }
+.fade-up-delay-3 { animation-delay: 0.3s; }
+.fade-up-delay-4 { animation-delay: 0.4s; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="container navbar-inner">
+    <div class="navbar-logo">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-label="BarberPro logo">
+        <path d="M14 3 L18 10 L25 10 L19 15 L21 22 L14 18 L7 22 L9 15 L3 10 L10 10 Z" fill="currentColor" opacity="0.15"/>
+        <path d="M14 3 L18 10 L25 10 L19 15 L21 22 L14 18 L7 22 L9 15 L3 10 L10 10 Z" stroke="currentColor" stroke-width="1.5" fill="none"/>
+        <circle cx="14" cy="13" r="3" fill="currentColor"/>
+      </svg>
+      BarberPro Shop
+    </div>
+    <nav class="navbar-nav" aria-label="Navigation principale">
+      <a href="#packs">Nos Packs</a>
+      <a href="#formation">Formation</a>
+      <a href="#avis">Avis</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="navbar-actions">
+      <button class="btn-theme" data-theme-toggle aria-label="Changer le thème">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <a href="#packs" class="btn-cta-nav">Commander</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<main>
+<section class="hero section">
+  <div class="hero-bg"></div>
+  <div class="container">
+    <div class="hero-content">
+      <div class="hero-badge fade-up">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><circle cx="6" cy="6" r="6"/></svg>
+        Packs professionnels · Livraison depuis AliExpress
+      </div>
+      <h1 class="fade-up fade-up-delay-1">Lance ta carrière<br>de coiffeur <em>dès aujourd'hui</em></h1>
+      <p class="fade-up fade-up-delay-2">Tous les outils pro, soigneusement sélectionnés, au meilleur rapport qualité-prix. Inclus : formation complète offerte avec chaque pack.</p>
+      <div class="hero-actions fade-up fade-up-delay-3">
+        <a href="#packs" class="btn-primary">Voir les packs →</a>
+        <a href="#formation" class="btn-secondary">La formation incluse</a>
+      </div>
+      <div class="hero-stats fade-up fade-up-delay-4">
+        <div class="stat">
+          <span class="stat-num">3</span>
+          <span class="stat-label">Packs disponibles</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num">100%</span>
+          <span class="stat-label">Formation incluse</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num">24h</span>
+          <span class="stat-label">Support réactif</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PACKS -->
+<section class="section" id="packs">
+  <div class="container">
+    <div class="packs-header">
+      <span class="section-label">Nos offres</span>
+      <h2>Choisissez votre pack</h2>
+      <p>Du débutant au pro confirmé, il y a un pack pour chaque niveau et chaque budget.</p>
+    </div>
+
+    <div class="packs-grid">
+
+      <!-- PACK STARTER -->
+      <div class="pack-card">
+        <div class="pack-card-top">
+          <div class="pack-emoji">✂️</div>
+          <div class="pack-name">Pack Starter</div>
+          <div class="pack-tagline">Idéal pour débuter proprement</div>
+        </div>
+        <div class="pack-pricing">
+          <span class="price-sell">149€</span>
+          <span class="price-cost">Coût réel : ~62€</span>
+          <span class="price-margin">Marge ~87€</span>
+        </div>
+        <div class="pack-items">
+          <div class="pack-items-title">Contenu du pack</div>
+          <div class="pack-item">
+            <span class="item-name">Miroir 360° triple vision pliable</span>
+            <span class="item-price">21,19€</span>
+            <a href="https://fr.aliexpress.com/item/1005011952645221.html" target="_blank" rel="noopener noreferrer" class="item-link" aria-label="Voir sur AliExpress">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            </a>
+          </div>
+          <div class="pack-item">
+            <span class="item-name">Tondeuse principale Kemei KM-2296 Pro</span>
+            <span class="item-price">30,79€</span>
+            <a href="https://fr.aliexpress.com/item/1005006120336977.html" target="_blank" rel="noopener noreferrer" class="item-link" aria-label="Voir sur AliExpress">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            </a>
+          </div>
+          <div class="pack-item">
+            <span class="item-name">Tondeuse de finition T9</span>
+            <span class="item-price">2,95€</span>
+            <a href="https://fr.aliexpress.com/item/1005010544379137.html" target="_blank" rel="noopener noreferrer" class="item-link" aria-label="Voir sur AliExpress">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            </a>
+          </div>
+          <div class="pack-item">
+            <span class="item-name">Peigne de finition</span>
+            <span class="item-price">1,40€</span>
+            <a href="https://fr.aliexpress.com/item/1005005384521903.html" target="_blank" rel="noopener noreferrer" class="item-link" aria-label="Voir sur AliExpress">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            </a>
+          </div>
+          <div class="pack-item">
+            <span class="item-name">Vaporisateur d'eau 300ml</span>
+            <span class="item-price">0,55€</span>
+            <a href="https://fr.aliexpress.com/item/1005006767536436.html" target="_blank" rel="noopener noreferrer" class="item-link" aria-label="Voir sur AliExpress">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            </a>
+          </div>
+          <div class="pack-item">
+            <span class="item-name">Cape de coupe imperméable grand format</span>
+            <span class="item-price">2,30€</span>
+            <a href="https://fr.aliexpress.com/item/1005006244764733.html" target="_blank" rel="noopener noreferrer" class="item-link" aria-label="Voir sur AliExpress">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            </a>
+          </div>
+          <div class="pack-item">
+            <span class="item-name">Trousse de rangement souple</span>
+            <span class="item-price">3,19€</span>
+            <a href="https://fr.aliexpress.com/item/1005008896075698.html" target="_blank" rel="noopener noreferrer" class="item-link" aria-label="Voir sur AliExpress">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            </a>
+          </div>
+          <div class="pack-total">
+            <span class="pack-total-label">Coût AliExpress</span>
+            <span class="pack-total-price">62,37€</span>
+          </div>
+        </div>
+        <div class="pack-footer">
+          <button class="btn-pack btn-pack-outline" onclick="openModal('Starter', '149')">Commander le Starter</button>
+        </div>
+      </div>
+
+      <!-- PACK PLUS (FEATURED) -->
+      <div class="pack-card featured">
+        <span class="pack-badge-featured">⭐ Populaire</span>
+        <div class="pack-card-top">
+          <div class="pack-emoji">💈</div>
+          <div class="pack-name">Pack Plus</div>
+          <div class="pack-tagline">Pour ceux qui veulent aller plus loin</div>
+        </div>
+        <div class="pack-pricing">
+          <span class="price-sell">249€</span>
+          <span class="price-cost">Coût réel : ~116€</span>
+          <span class="price-margin">Marge ~133€</span>
+        </div>
+        <div class="pack-items">
+          <div class="pack-items-title">Tout le Starter +</div>
+          <div class="pack-item">
+            <span class="item-name">Ciseau désépaississant</span>
+            <span class="item-price">7,99€</span>
+            <a href="https://fr.aliexpress.com/item/1005010031748062.html" target="_blank" rel="noopener noreferrer" class="item-link" aria-label="Voir sur AliExpress">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            </a>
+          </div>
+          <div class="pack-item">
+            <span class="item-name">Rasoir de barbier + Lames</span>
+            <span class="item-price">3,50€</span>
+            <a href="https://fr.aliexpress.com/item/1005012061987434.html" target="_blank" rel="noopener noreferrer" class="item-link" aria-label="Voir sur AliExpress">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            </a>
+          </div>
+          <div class="pack-item">
+            <span class="item-name">Kit de 10 peignes complet</span>
+            <span class="item-price">4,50€</span>
+            <a href="https://www.aliexpress.com/ssr/300000512/BundleDeals2" target="_blank" rel="noopener noreferrer" class="item-link" aria-label="Voir sur AliExpress">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            </a>
+          </div>
+          <div class="pack-item">
+            <span class="item-name">Étau / support de table pour tête</span>
+            <span class="item-price">10,00€</span>
+            <a href="https://fr.aliexpress.com/item/1005008940560005.html" target="_blank" rel="noopener noreferrer" class="item-link" aria-label="Voir sur AliExpress">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            </a>
+          </div>
+          <div class="pack-item">
+            <span class="item-name">Tête d'entraînement synthétique haute qualité</span>
+            <span class="item-price">27,00€</span>
+            <a href="https://fr.aliexpress.com/item/1005006218161846.html" target="_blank" rel="noopener noreferrer" class="item-link" aria-label="Voir sur AliExpress">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            </a>
+          </div>
+          <div class="pack-total">
+            <span class="pack-total-label">Coût AliExpress</span>
+            <span class="pack-total-price">116,35€</span>
+          </div>
+        </div>
+        <div class="pack-footer">
+          <button class="btn-pack btn-pack-primary" onclick="openModal('Plus', '249')">Commander le Plus</button>
+        </div>
+      </div>
+
+      <!-- PACK ELITE -->
+      <div class="pack-card">
+        <div class="pack-card-top">
+          <div class="pack-emoji">👑</div>
+          <div class="pack-name">Pack Elite</div>
+          <div class="pack-tagline">Le setup complet du pro</div>
+        </div>
+        <div class="pack-pricing">
+          <span class="price-sell">399€</span>
+          <span class="price-cost">Coût réel : ~163€</span>
+          <span class="price-margin">Marge ~236€</span>
+        </div>
+        <div class="pack-items">
+          <div class="pack-items-title">Tout le Plus +</div>
+          <div class="pack-item">
+            <span class="item-name">Shaver professionnel Double Grille</span>
+            <span class="item-price">15,00€</span>
+            <a href="https://fr.aliexpress.com/item/1005005727485247.html" target="_blank" rel="noopener noreferrer" class="item-link" aria-label="Voir sur AliExpress">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            </a>
+          </div>
+          <div class="pack-item">
+            <span class="item-name">Miroir LED 3 faces rechargeable USB</span>
+            <span class="item-price">11,00€</span>
+            <a href="https://fr.aliexpress.com/item/1005010311428555.html" target="_blank" rel="noopener noreferrer" class="item-link" aria-label="Voir sur AliExpress">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            </a>
+          </div>
+          <div class="pack-item">
+            <span class="item-name">Mallette de transport rigide Alu renforcée</span>
+            <span class="item-price">21,00€</span>
+            <a href="https://fr.aliexpress.com/item/1005007906152590.html" target="_blank" rel="noopener noreferrer" class="item-link" aria-label="Voir sur AliExpress">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            </a>
+          </div>
+          <div class="pack-total">
+            <span class="pack-total-label">Coût AliExpress</span>
+            <span class="pack-total-price">163,00€</span>
+          </div>
+        </div>
+        <div class="pack-footer">
+          <button class="btn-pack btn-pack-outline" onclick="openModal('Elite', '399')">Commander l'Elite</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- FORMATION -->
+<section class="section formation-section" id="formation">
+  <div class="container">
+    <div class="formation-grid">
+      <div>
+        <span class="formation-label">Formation offerte</span>
+        <h2 class="formation-title">Apprends à couper comme un pro</h2>
+        <p class="formation-desc">Chaque pack inclut une formation complète en ligne. Des bases jusqu'aux techniques avancées, tout est couvert en vidéo.</p>
+        <div class="formation-modules">
+          <div class="formation-module">
+            <div class="module-num">01</div>
+            <div class="module-info">
+              <h4>Les bases du matériel</h4>
+              <p>Comment utiliser et entretenir chaque outil de ton pack.</p>
+            </div>
+          </div>
+          <div class="formation-module">
+            <div class="module-num">02</div>
+            <div class="module-info">
+              <h4>Coupes fondamentales</h4>
+              <p>Dégradés, contours, effaçage — les techniques essentielles.</p>
+            </div>
+          </div>
+          <div class="formation-module">
+            <div class="module-num">03</div>
+            <div class="module-info">
+              <h4>Barbier & finitions</h4>
+              <p>Rasoir, contour de barbe, shaving propre et précis.</p>
+            </div>
+          </div>
+          <div class="formation-module">
+            <div class="module-num">04</div>
+            <div class="module-info">
+              <h4>Business & tarification</h4>
+              <p>Comment fixer tes prix, trouver tes premiers clients, te lancer.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="formation-visual">
+        <div class="visual-header">
+          <div class="visual-avatar">✂️</div>
+          <div class="visual-info">
+            <h3>Cours BarberPro</h3>
+            <p>Formation en ligne · Accès à vie</p>
+          </div>
+        </div>
+        <div class="visual-stats">
+          <div class="visual-stat">
+            <span class="visual-stat-num">4</span>
+            <span class="visual-stat-label">Modules</span>
+          </div>
+          <div class="visual-stat">
+            <span class="visual-stat-num">20+</span>
+            <span class="visual-stat-label">Vidéos</span>
+          </div>
+          <div class="visual-stat">
+            <span class="visual-stat-num">∞</span>
+            <span class="visual-stat-label">Accès</span>
+          </div>
+        </div>
+        <div class="visual-cert">
+          <div class="visual-cert-icon">🎓</div>
+          <div class="visual-cert-text">
+            <h4>Certificat de completion</h4>
+            <p>Reçois ton certificat à la fin de la formation</p>
+          </div>
+        </div>
+        <div style="background: var(--color-surface-offset); border-radius: var(--radius-lg); padding: var(--space-4);">
+          <div style="font-size: var(--text-xs); color: var(--color-text-muted); margin-bottom: var(--space-3); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;">Progression</div>
+          <div style="background: var(--color-divider); border-radius: var(--radius-full); height: 8px; overflow: hidden;">
+            <div style="background: var(--color-primary); height: 100%; width: 75%; border-radius: var(--radius-full);"></div>
+          </div>
+          <div style="font-size: var(--text-xs); color: var(--color-text-muted); margin-top: var(--space-2);">Module 3 sur 4 — 75% complété</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="section" id="avis">
+  <div class="container">
+    <div class="packs-header" style="margin-bottom: var(--space-12);">
+      <span class="section-label">Témoignages</span>
+      <h2>Ce qu'ils en disent</h2>
+    </div>
+    <div class="testimonials-grid">
+      <div class="testimonial-card">
+        <div class="testimonial-stars">
+          <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+        </div>
+        <p class="testimonial-text">"Le Pack Plus m'a permis de démarrer mon activité à domicile dès le premier mois. Le matériel est vraiment de qualité et la formation est super claire."</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">👨</div>
+          <div>
+            <div class="testimonial-name">Karim B.</div>
+            <div class="testimonial-role">Coiffeur à domicile, Lyon</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-stars">
+          <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+        </div>
+        <p class="testimonial-text">"J'avais aucune base en coiffure. Avec le Starter + la formation, j'ai pu couper les cheveux de mes frères parfaitement en 2 semaines. Top."</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">🧑</div>
+          <div>
+            <div class="testimonial-name">Issa T.</div>
+            <div class="testimonial-role">Débutant, Paris</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-stars">
+          <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+        </div>
+        <p class="testimonial-text">"Le Pack Elite c'est vraiment le setup de pro. La mallette alu c'est une tuerie, je me déplace partout avec. Rapport qualité-prix imbattable."</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">👱</div>
+          <div>
+            <div class="testimonial-name">Mehdi R.</div>
+            <div class="testimonial-role">Barbier freelance, Marseille</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="section" id="faq" style="background: var(--color-surface); border-top: 1px solid var(--color-divider);">
+  <div class="container">
+    <div class="packs-header" style="margin-bottom: var(--space-12);">
+      <span class="section-label">Questions fréquentes</span>
+      <h2>Tout ce qu'il faut savoir</h2>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)" aria-expanded="false">
+          Comment fonctionne la livraison ?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">Les produits sont commandés directement depuis AliExpress et livrés à ton adresse. Le délai est généralement de 2 à 4 semaines selon le vendeur. On t'envoie tous les liens avec ta commande confirmée.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)" aria-expanded="false">
+          Quand est-ce que j'accède à la formation ?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">L'accès à la formation est envoyé par email immédiatement après validation du paiement. Tu peux commencer à apprendre même avant de recevoir tes outils !</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)" aria-expanded="false">
+          Est-ce qu'il y a une garantie ?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">Oui, on te propose une garantie satisfait ou remboursé de 7 jours. Si tu n'es pas satisfait du contenu de la formation, on te rembourse sans question.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)" aria-expanded="false">
+          Quelle différence entre le Starter et le Plus ?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">Le Pack Plus inclut tout le Starter plus les outils de coupe avancés : ciseau désépaississant, rasoir de barbier, kit de peignes complet, et surtout la tête d'entraînement synthétique pour pratiquer. Idéal pour progresser rapidement.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)" aria-expanded="false">
+          Comment se déroule le paiement ?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">Tu remplis le formulaire de commande, on te contacte dans les 24h pour confirmer et te donner les instructions de paiement (virement, PayPal, etc.).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="section cta-section">
+  <div class="container">
+    <h2>Prêt à te lancer ?</h2>
+    <p>Choisis ton pack, reçois tes outils, suis la formation et commence à couper dès ce mois-ci.</p>
+    <div class="cta-actions">
+      <a href="#packs" class="btn-primary">Choisir mon pack →</a>
+      <a href="#formation" class="btn-secondary">En savoir plus sur la formation</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container footer-inner">
+    <div class="footer-logo">BarberPro Shop</div>
+    <nav class="footer-links" aria-label="Liens footer">
+      <a href="#packs">Packs</a>
+      <a href="#formation">Formation</a>
+      <a href="#faq">FAQ</a>
+      <a href="mailto:contact@barberpro.shop">Contact</a>
+    </nav>
+    <div class="footer-copy">© 2026 BarberPro Shop — Tous droits réservés</div>
+  </div>
+</footer>
+
+<!-- ORDER MODAL -->
+<div class="modal-overlay" id="orderModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <div id="modalForm">
+      <h3 id="modalTitle">Commander le Pack <span id="modalPackName">Starter</span></h3>
+      <div class="modal-form">
+        <div class="form-group">
+          <label for="orderName">Nom complet</label>
+          <input type="text" id="orderName" placeholder="Ton prénom et nom" autocomplete="name">
+        </div>
+        <div class="form-group">
+          <label for="orderEmail">Email</label>
+          <input type="email" id="orderEmail" placeholder="ton@email.com" autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label for="orderPhone">Téléphone (optionnel)</label>
+          <input type="tel" id="orderPhone" placeholder="+33 6 XX XX XX XX" autocomplete="tel">
+        </div>
+        <div class="form-group">
+          <label for="orderPack">Pack sélectionné</label>
+          <select id="orderPack">
+            <option value="Starter">Pack Starter — 149€</option>
+            <option value="Plus">Pack Plus — 249€</option>
+            <option value="Elite">Pack Elite — 399€</option>
+          </select>
+        </div>
+        <p style="font-size: var(--text-xs); color: var(--color-text-muted);">On te contactera dans les 24h pour finaliser ta commande et t'envoyer les instructions de paiement.</p>
+        <div class="modal-actions">
+          <button class="btn-secondary" onclick="closeModal()" style="padding: var(--space-3) var(--space-6);">Annuler</button>
+          <button class="btn-primary" onclick="submitOrder()" style="padding: var(--space-3) var(--space-6);">Confirmer →</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-success" id="modalSuccess">
+      <div class="modal-success-icon">✅</div>
+      <h4>Commande reçue !</h4>
+      <p>On te contactera dans les 24h à l'adresse email indiquée pour finaliser ta commande.</p>
+      <button class="btn-primary" onclick="closeModal()" style="margin-top: var(--space-6); padding: var(--space-3) var(--space-8);">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Theme toggle
+(function(){
+  const t = document.querySelector('[data-theme-toggle]');
+  const r = document.documentElement;
+  let d = r.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light');
+  r.setAttribute('data-theme', d);
+  function updateIcon() {
+    if (t) t.innerHTML = d === 'dark'
+      ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>'
+      : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  }
+  updateIcon();
+  t && t.addEventListener('click', () => {
+    d = d === 'dark' ? 'light' : 'dark';
+    r.setAttribute('data-theme', d);
+    updateIcon();
+  });
+})();
+
+// FAQ accordion
+function toggleFaq(btn) {
+  const item = btn.closest('.faq-item');
+  const isOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item.open').forEach(i => {
+    i.classList.remove('open');
+    i.querySelector('.faq-question').setAttribute('aria-expanded', 'false');
+  });
+  if (!isOpen) {
+    item.classList.add('open');
+    btn.setAttribute('aria-expanded', 'true');
+  }
+}
+
+// Order modal
+function openModal(packName, price) {
+  document.getElementById('modalPackName').textContent = packName;
+  document.getElementById('orderPack').value = packName;
+  document.getElementById('modalForm').style.display = 'block';
+  document.getElementById('modalSuccess').style.display = 'none';
+  document.getElementById('orderModal').classList.add('open');
+  document.getElementById('orderName').focus();
+}
+function closeModal() {
+  document.getElementById('orderModal').classList.remove('open');
+}
+function submitOrder() {
+  const name = document.getElementById('orderName').value.trim();
+  const email = document.getElementById('orderEmail').value.trim();
+  if (!name || !email) {
+    alert('Merci de renseigner ton nom et ton email.');
+    return;
+  }
+  document.getElementById('modalForm').style.display = 'none';
+  document.getElementById('modalSuccess').style.display = 'block';
+}
+document.getElementById('orderModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeModal();
+});
+
+// Scroll animation
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.style.opacity = '1';
+      entry.target.style.transform = 'translateY(0)';
+    }
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.pack-card, .formation-module, .testimonial-card').forEach(el => {
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(20px)';
+  el.style.transition = 'opacity 0.5s cubic-bezier(0.16,1,0.3,1), transform 0.5s cubic-bezier(0.16,1,0.3,1)';
+  observer.observe(el);
+});
+</script>
+</body>
+</html>
