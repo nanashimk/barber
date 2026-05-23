@@ -166,6 +166,15 @@ class TestCheckout:
         data = r.json()
         assert data["payment_status"] in ("open", "paid", "unpaid", "no_payment_required")
         assert data["status"] in ("open", "complete", "expired")
+        # New payload fields after SDK-direct fix
+        assert "amount_total" in data and isinstance(data["amount_total"], int)
+        assert data["amount_total"] == 14900  # STARTER 149.00 EUR in cents
+        assert data.get("currency") == "eur"
+        assert isinstance(data.get("metadata"), dict)
+        # NOTE: metadata is currently empty {} because emergentintegrations
+        # CheckoutSessionRequest does not forward metadata to Stripe on create.
+        # The fix under test only ensures /checkout/status returns a dict
+        # (was failing with pydantic ValidationError previously).
 
 
 # ---------- Admin ----------

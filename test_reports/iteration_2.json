@@ -1,0 +1,36 @@
+{
+  "summary": "Re-tested BarberPro backend after fix of GET /api/checkout/status/{session_id}. All 21/21 pytest cases pass. The previously failing endpoint now returns 200 with payment_status, status, amount_total (14900 cents for STARTER), currency ('eur'), and metadata (dict). The fix (server.py: stripe_sdk.checkout.Session.retrieve + dict(session.metadata)) successfully bypasses the emergentintegrations pydantic ValidationError on StripeObject metadata. Backend regression suite remains green.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {
+        "endpoint": "POST /api/checkout/create-session → GET /api/checkout/status",
+        "issue": "Stripe session metadata is empty {} on retrieve, even though the server passes metadata={'pack','user_email','user_id'} via emergentintegrations CheckoutSessionRequest. The lib does not forward metadata to Stripe at session-creation time. Impact: low for the current flow (order is matched via stripe_session_id in DB, not via metadata). Recommendation: either set metadata via the stripe SDK directly when creating the session, or document that metadata in the response will always be empty."
+      }
+    ]
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [
+    "/app/backend/tests/test_barberpro_api.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "(Optional) Pass metadata via stripe SDK directly on session creation so that GET /api/checkout/status returns a populated metadata dict. Not blocking — order is identified by stripe_session_id."
+  ],
+  "critical_code_review_comments": [
+    "Fix is clean: stripe_sdk.api_key set per-request, exception → 400 'Session introuvable', metadata coerced with dict() and fallback to {}.",
+    "Idempotent DB update logic in checkout_status preserved (only writes when payment_status transitions, inserts delivery_update on first paid transition).",
+    "Consider lifting stripe_sdk.api_key = STRIPE_API_KEY to module init to avoid setting per-request.",
+    "/app/backend/requirements.txt correctly pins stripe==15.1.0."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_barberpro_api.py (strengthened test_status_returns_state to assert amount_total=14900, currency='eur', and metadata is a dict)"
+  ],
+  "success_rate": {"backend": "100% (21/21)", "frontend": "not retested per request"},
+  "test_credentials": "daryl.barber@gmail.com / TestPass123! ; Admin code 9376",
+  "seed_data_creation": "Created 1 new signup test user (random email), created+deleted 1 TEST admin video, created 1 new pending Stripe LIVE order for the status check. Profile of daryl.barber@gmail.com confirmed at full_name='Daryl Test', city='Paris'.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend regression suite is fully green (21/21). /api/checkout/status now returns the expected payload. Only remaining (non-blocking) backend nit: Stripe metadata is not forwarded by emergentintegrations on session creation, so the metadata field in the status payload is always {}. Frontend was already 100% validated in iteration_1 and was intentionally skipped this round.",
+  "rca of the issue": "Original bug: emergentintegrations.payments.stripe.checkout.StripeCheckout.get_checkout_status() instantiates a Pydantic v2 CheckoutStatusResponse where metadata: dict, but stripe-python returns session.metadata as a StripeObject (dict-like but not dict), causing ValidationError → HTTP 500. Fix applied in /app/backend/server.py: bypass the lib's typed wrapper, call stripe_sdk.checkout.Session.retrieve(session_id) directly, then coerce metadata via dict(session.metadata) with try/except fallback to {}. Verified with live STARTER session: returns status='open', payment_status='unpaid', amount_total=14900, currency='eur', metadata={}. Test test_status_returns_state asserts all five fields."
+}

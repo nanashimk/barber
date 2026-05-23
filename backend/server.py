@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field, EmailStr
 from supabase import create_client, Client
 
 import httpx
+import stripe as stripe_sdk
 from emergentintegrations.payments.stripe.checkout import (
     StripeCheckout,
     CheckoutSessionRequest,
@@ -296,10 +297,23 @@ async def create_checkout_session(body: CheckoutCreateRequest, request: Request)
 
 @api.get("/checkout/status/{session_id}")
 async def checkout_status(session_id: str, request: Request):
-    host_url = str(request.base_url).rstrip("/")
-    webhook_url = f"{host_url}/api/webhook/stripe"
-    stripe = StripeCheckout(api_key=STRIPE_API_KEY, webhook_url=webhook_url)
-    status = await stripe.get_checkout_status(session_id)
+    # Bypass emergentintegrations typed wrapper (StripeObject metadata triggers
+    # pydantic ValidationError). Call stripe SDK directly.
+    stripe_sdk.api_key = STRIPE_API_KEY
+    try:
+        session = stripe_sdk.checkout.Session.retrieve(session_id)
+    except Exception as e:
+        logger.warning(f"stripe retrieve failed: {e}")
+        raise HTTPException(status_code=400, detail="Session introuvable")
+
+    payment_status = getattr(session, "payment_status", None) or ""
+    status_value = getattr(session, "status", None) or ""
+    amount_total = getattr(session, "amount_total", 0) or 0
+    currency = getattr(session, "currency", "") or ""
+    try:
+        metadata = dict(session.metadata) if session.metadata else {}
+    except Exception:
+        metadata = {}
 
     existing = (
         sb_admin.table("orders")
@@ -310,27 +324,26 @@ async def checkout_status(session_id: str, request: Request):
     )
     if existing.data:
         order = existing.data[0]
-        new_status = "paid" if status.payment_status == "paid" else order["payment_status"]
-        if status.status == "expired":
+        new_status = "paid" if payment_status == "paid" else order["payment_status"]
+        if status_value == "expired":
             new_status = "expired"
-        # Idempotent update
         if order["payment_status"] != new_status:
             sb_admin.table("orders").update(
                 {"payment_status": new_status, "updated_at": datetime.now(timezone.utc).isoformat()}
             ).eq("id", order["id"]).execute()
-            # On first paid, seed a delivery update
             if new_status == "paid":
                 sb_admin.table("delivery_updates").insert({
                     "order_id": order["id"],
                     "status": "prepared",
                     "message": "Paiement reçu. Votre commande est en préparation.",
                 }).execute()
+
     return {
-        "status": status.status,
-        "payment_status": status.payment_status,
-        "amount_total": status.amount_total,
-        "currency": status.currency,
-        "metadata": status.metadata,
+        "status": status_value,
+        "payment_status": payment_status,
+        "amount_total": amount_total,
+        "currency": currency,
+        "metadata": metadata,
     }
 
 @api.post("/webhook/stripe")
